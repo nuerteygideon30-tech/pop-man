@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pop Man Order</title>
+<style>
+:root{--bg:#141412;--card:#22201d;--text:#f4f1ea;--accent:#1a7f45;--btn:#f2b134;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:16px;font-size:18px}
+h1{text-align:center;letter-spacing:1px}
+.mode-switch{display:flex;gap:10px;margin-bottom:14px}
+.mode-switch button{flex:1;padding:14px;font-size:16px;font-weight:bold;border:2px solid var(--accent);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer}
+.mode-switch button.active{background:var(--accent);color:#fff}
+.row{display:flex;gap:10px;margin-bottom:14px}
+button,.btn{flex:1;padding:16px;font-size:20px;font-weight:bold;border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--text);cursor:pointer;text-align:center;text-decoration:none}
+button.step{background:var(--btn);color:#222;border:none;font-size:32px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+.big{font-size:30px;font-weight:bold;text-align:center;user-select:all;margin:8px 0}
+.center{text-align:center}
+.small{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<h1>🍿 POP-MAN</h1>
+
+<div class="mode-switch">
+  <button id="modeSingle" class="active">Single Buyer (GH₵2)</button>
+  <button id="modeBulk">Bulk Buyer (10+)</button>
+</div>
+
+<div class="card center">
+  <div class="row">
+    <button class="step" id="minus">−</button>
+    <div class="big" id="qty">1</div>
+    <button class="step" id="plus">+</button>
+  </div>
+  <div class="big" id="total">GH₵ 2.00</div>
+  <div class="small" id="modeLabel">Individual price: GH₵ 2.00 each</div>
+</div>
+
+<div class="card center">
+  <div>📞 Call or Message to order</div>
+  <div class="big">050 548 3215</div>
+  <div class="row">
+    <a class="btn" href="tel:+233505483215">Call</a>
+    <a class="btn" id="wa" href="#">WhatsApp</a>
+    <a class="btn" id="sms" href="#">SMS</a>
+  </div>
+  <div class="small">If buttons do nothing, dial or message the number above.</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let isBulk = false;
+let count = 1;
+
+function price() { return isBulk ? 1.5 : 2.0; }
+
+function render() {
+  if (isBulk && count < 10) count = 10;
+  if (!isBulk && count < 1) count = 1;
+
+  const unit = price();
+  const total = (count * unit).toFixed(2);
+  $("qty").textContent = count;
+  $("total").textContent = "GH₵ " + total;
+  $("modeLabel").textContent = isBulk
+    ? "Bulk price: GH₵ 1.50 each (min 10 packs)"
+    : "Individual price: GH₵ 2.00 each";
+
+  $("modeSingle").className = isBulk ? "" : "active";
+  $("modeBulk").className = isBulk ? "active" : "";
+
+  const msg = `Hello POP-MAN, I want to order ${count} packs (${isBulk ? 'Bulk' : 'Single'}). Total: GH₵ ${total}.`;
+  const encoded = encodeURIComponent(msg);
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  $("sms").href = "sms:+233505483215" + (ios ? "&" : "?") + "body=" + encoded;
+  $("wa").href = "https://wa.me/233505483215?text=" + encoded;
+}
+
+$("modeSingle").onclick = () => { isBulk = false; render(); };
+$("modeBulk").onclick = () => { isBulk = true; render(); };
+$("plus").onclick = () => { count += isBulk ? 10 : 1; render(); };
+$("minus").onclick = () => { count = Math.max(isBulk ? 10 : 1, count - (isBulk ? 10 : 1)); render(); };
+
+render();
+</script>
+</body>
+</html>
